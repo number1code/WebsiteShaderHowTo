@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stellar | The Future is Now</title>
+
+    <!--
+        The <style> tag contains all the CSS (Cascading Style Sheets).
+        For a real-world, large-scale project, you would move this to a separate .css file,
+        but for a single-page portfolio piece, keeping it here is perfectly fine.
+    -->
+    <style>
+        /* ==========================================================================
+           1. CSS VARIABLES (CUSTOM PROPERTIES) & BASIC SETUP
+           ========================================================================== */
+        
+        /*
+            ':root' allows us to define global CSS variables. This is a best practice
+            for modern web design. It makes your color scheme and spacing consistent
+            and very easy to change later. You change it in one place, and it updates everywhere.
+        */
+        :root {
+            --color-background: #0a0a0a; /* A very dark, near-black for the main background */
+            --color-text: #e0e0e0;       /* A soft white for body text, easy on the eyes */
+            --color-primary: #ffffff;    /* Pure white for strong headlines and accents */
+            --color-accent: #0077ff;     /* A vibrant blue for buttons and highlights */
+            --font-main: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        /* A basic reset to make browser behavior more predictable. */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* Enable smooth scrolling for the whole page when clicking on anchor links (e.g., <a href="#features">) */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background-color: var(--color-background);
+            color: var(--color-text);
+            overflow-x: hidden; /* Prevents any accidental horizontal scrolling */
+        }
+
+        /* ==========================================================================
+           2. REUSABLE COMPONENTS & TYPOGRAPHY
+           ========================================================================== */
+        
+        .container {
+            width: 90%;
+            max-width: 1100px;
+            margin: 0 auto; /* A standard trick to center a block-level element */
+        }
+
+        h1, h2 {
+            font-weight: 700;
+            color: var(--color-primary);
+            line-height: 1.2;
+        }
+
+        h1 {
+            font-size: clamp(2.5rem, 5vw, 4.5rem); /* A responsive font size that scales with the viewport width */
+        }
+        
+        h2 {
+            font-size: clamp(2rem, 4vw, 3rem);
+            margin-bottom: 1.5rem;
+        }
+
+        p {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            max-width: 65ch; /* Limits the width of a line of text to about 65 characters, which is ideal for readability */
+        }
+        
+        /* Styling for our primary button */
+        .cta-button {
+            display: inline-block;
+            background-color: var(--color-accent);
+            color: var(--color-primary);
+            padding: 15px 30px;
+            border-radius: 50px; /* A high border-radius makes it a "pill" shape */
+            text-decoration: none;
+            font-weight: 600;
+            margin-top: 1.5rem;
+            transition: transform 0.3s ease, background-color 0.3s ease;
+        }
+        
+        .cta-button:hover {
+            transform: scale(1.05); /* Slightly enlarges the button on hover */
+            background-color: #005fcc; /* A slightly darker blue on hover */
+        }
+
+
+        /* ==========================================================================
+           3. HEADER / NAVIGATION
+           ========================================================================== */
+        
+        header {
+            position: fixed; /* This makes the header stick to the top of the viewport */
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 1.5rem 0;
+            z-index: 100; /* A high z-index ensures the header stays on top of other content */
+            
+            /* THIS IS THE "GLASSMORPHISM" or "FROSTED GLASS" EFFECT */
+            background-color: rgba(10, 10, 10, 0.5); /* Semi-transparent background */
+            backdrop-filter: blur(10px); /* This is the magic property that blurs whatever is behind the element */
+            -webkit-backdrop-filter: blur(10px); /* For Safari browser compatibility */
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        nav {
+            display: flex; /* Using flexbox for easy alignment */
+            justify-content: space-between; /* Pushes children to opposite ends */
+            align-items: center; /* Vertically aligns items in the center */
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--color-primary);
+            text-decoration: none;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none; /* Removes the default bullet points from the list */
+            gap: 2rem; /* Adds space between the list items */
+        }
+
+        nav a {
+            color: var(--color-text);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+
+        nav a:hover {
+            color: var(--color-accent);
+        }
+
+        /* ==========================================================================
+           4. PAGE SECTIONS & LAYOUT
+           ========================================================================== */
+
+        /* Hero Section (the first big section with the 3D object) */
+        .hero {
+            height: 100vh; /* Makes the hero section take up the full height of the viewport */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            position: relative; /* Needed for positioning the 3D canvas */
+        }
+
+        /* The canvas for our 3D object. It will sit in the background. */
+        #hero-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1; /* Puts the canvas behind the hero text content */
+        }
+        
+        /* A cool text gradient effect for the main headline */
+        .hero h1 {
+            background: linear-gradient(90deg, #ffffff, #a0a0a0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Styling for the general content sections */
+        .content-section {
+            padding: 6rem 0;
+            text-align: center;
+        }
+        
+        /* Features Section with cards */
+        .features-grid {
+            display: flex;
+            flex-wrap: wrap; /* Allows cards to wrap onto the next line on smaller screens */
+            gap: 2rem;
+            justify-content: center;
+            margin-top: 4rem;
+        }
+        
+        .feature-card {
+            background: rgba(255, 255, 255, 0.05); /* A very subtle, dark card background */
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 2rem;
+            text-align: left;
+            flex-basis: 300px; /* Each card will try to be 300px wide */
+            flex-grow: 1; /* Allows cards to grow to fill available space */
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-10px); /* Lifts the card up on hover */
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .feature-card h3 {
+            color: var(--color-primary);
+            margin-bottom: 1rem;
+        }
+        
+        /* ==========================================================================
+           5. PARALLAX & ANIMATIONS
+           ========================================================================== */
+
+        /* This is the container for our simple parallax effect */
+        .parallax-section {
+            padding: 8rem 0;
+            /* The image used is from Unsplash.com by Adrian Infernus */
+            background-image: url('https://images.unsplash.com/photo-1534796636912-3b95b3ab5986?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2071&q=80');
+            background-size: cover;
+            background-position: center;
+            
+            /* This is the key property for the parallax effect. It fixes the background
+               image relative to the viewport, so it doesn't scroll with the content. */
+            background-attachment: fixed;
+        }
+        
+        /*
+            SCROLL-BASED FADE-IN ANIMATION
+            We set the initial state here. The elements are invisible and slightly moved down.
+            JavaScript will add a 'visible' class when the element scrolls into view.
+        */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+
+        /* This is the final state. The transition property on '.fade-in' makes the change smooth. */
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+    </style>
+</head>
+<body>
+
+    <!--
+        This is the main HTML structure. It's semantic, meaning we use tags
+        like <header>, <main>, and <section> to describe the content's purpose.
+    -->
+
+    <header>
+        <nav class="container">
+            <a href="#" class="logo">Stellar</a>
+            <ul>
+                <li><a href="#hero">Home</a></li>
+                <li><a href="#features">Features</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <!-- The Hero Section: a full-height intro with our 3D object -->
+        <section id="hero" class="hero">
+            <div class="container">
+                <h1>The Future is Now.</h1>
+                <p>Experience the next generation of digital interaction with a stunning, immersive interface.</p>
+                <a href="#features" class="cta-button">Learn More</a>
+            </div>
+            <!-- The 3D animation will be rendered on this canvas element by Three.js -->
+            <canvas id="hero-canvas"></canvas>
+        </section>
+
+        <!-- The Features Section: uses a flexbox grid and has fade-in animations -->
+        <section id="features" class="content-section">
+            <div class="container">
+                <h2 class="fade-in">Revolutionary Features</h2>
+                <p class="fade-in">We've engineered every detail for performance, beauty, and simplicity.</p>
+                <div class="features-grid">
+                    <div class="feature-card fade-in">
+                        <h3>Immersive 3D</h3>
+                        <p>Engage with content like never before with our interactive 3D elements that bring the web to life.</p>
+                    </div>
+                    <div class="feature-card fade-in">
+                        <h3>Seamless Parallax</h3>
+                        <p>Dynamic scrolling effects add a layer of depth and professionalism, creating a memorable user experience.</p>
+                    </div>
+                    <div class="feature-card fade-in">
+                        <h3>Blazing Fast</h3>
+                        <p>Optimized for performance, our platform ensures a smooth and responsive experience on all devices.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- The Parallax Section: a visual break that adds depth -->
+        <section class="parallax-section">
+            <div class="container">
+                <h2 style="font-size: 3rem; text-shadow: 2px 2px 4px #000;">A New Perspective.</h2>
+            </div>
+        </section>
+
+        <!-- Final Call to Action Section -->
+        <section id="contact" class="content-section">
+            <div class="container fade-in">
+                <h2>Join the Revolution.</h2>
+                <p>Sign up now to get early access and be a part of the future.</p>
+                <a href="#" class="cta-button">Get Started</a>
+            </div>
+        </section>
+    </main>
+
+
+    <!--
+        The <script> tag contains our JavaScript.
+        It's placed at the end of the <body> so that the browser can load and
+        render all the HTML elements before the script tries to interact with them.
+    -->
+
+    <!--
+        First, we load the external Three.js library from a CDN (Content Delivery Network).
+        A CDN is a fast way to include popular libraries in your project without needing to download them yourself.
+    -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <script>
+        /*
+            We wrap our entire script in a 'DOMContentLoaded' event listener.
+            This is a crucial best practice. It ensures that our JavaScript code only
+            runs AFTER the entire HTML document has been fully loaded and parsed by the browser.
+            This prevents errors where your script tries to find an element that doesn't exist yet.
+        */
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // ==========================================================================
+            // PART 1: THREE.JS 3D SCENE SETUP
+            // This section handles everything related to the interactive 3D object.
+            // ==========================================================================
+            
+            // Check if Three.js was loaded correctly.
+            if (typeof THREE === 'undefined') {
+                console.error("Three.js library not loaded. 3D canvas will not work.");
+                return; // Stop the script if the library is missing.
+            }
+
+            // 1. --- Scene, Camera, and Renderer ---
+            // These are the three essential components of any Three.js application.
+
+            const scene = new THREE.Scene(); // The scene is like a container for all your 3D objects, lights, and cameras.
+            
+            // The PerspectiveCamera mimics how the human eye sees.
+            // Arguments: FOV (field of view), aspect ratio, near clipping plane, far clipping plane.
+            const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.z = 5; // Move the camera back a bit so we can see the object.
+
+            // The renderer is what draws the scene onto the <canvas> element.
+            const renderer = new THREE.WebGLRenderer({
+                canvas: document.querySelector('#hero-canvas'),
+                alpha: true // Setting alpha to true makes the canvas background transparent.
+            });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+
+            // 2. --- Geometry and Material (The 3D Object) ---
+
+            // A 'Geometry' defines the shape of an object (the vertices).
+            // TorusKnotGeometry is a complex, interesting-looking shape built into Three.js.
+            const geometry = new THREE.TorusKnotGeometry(1.8, 0.6, 100, 16);
+            
+            // A 'Material' defines the appearance of an object (the surface).
+            // MeshStandardMaterial is a great modern material that reacts realistically to light.
+            const material = new THREE.MeshStandardMaterial({
+                color: 0x0077ff, // The same blue as our CSS accent color
+                metalness: 0.7,  // How metallic it looks (0 to 1)
+                roughness: 0.2   // How rough the surface is (0 to 1)
+            });
+
+            // A 'Mesh' is the final object that combines a geometry and a material.
+            const torusKnot = new THREE.Mesh(geometry, material);
+            scene.add(torusKnot); // Add the mesh to our scene.
+
+            // 3. --- Lighting ---
+            // Without light, our MeshStandardMaterial would just be black.
+
+            // PointLight acts like a single light bulb, casting light in all directions.
+            const pointLight = new THREE.PointLight(0xffffff, 1.5);
+            pointLight.position.set(5, 5, 5); // Position the light in 3D space.
+            
+            // AmbientLight provides a soft, even light from all directions to soften shadows.
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+            scene.add(pointLight, ambientLight);
+
+            // 4. --- Mouse Interaction & Animation Loop ---
+            
+            // This object will store the normalized mouse position (-1 to +1).
+            const mouse = { x: 0, y: 0 };
+            document.addEventListener('mousemove', (event) => {
+                // We normalize the mouse position so that the center of the screen is (0,0).
+                mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
+                mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
+            });
+            
+            // The animate function is our render loop. It gets called on every frame.
+            function animate() {
+                // requestAnimationFrame tells the browser we want to perform an animation.
+                // It's much more efficient than using something like setInterval.
+                requestAnimationFrame(animate);
+
+                // This creates the subtle, continuous rotation of the object.
+                torusKnot.rotation.y += 0.001;
+                torusKnot.rotation.x += 0.0005;
+
+                // This makes the object "look at" the mouse position.
+                // We use a small multiplier (0.1) to create a smooth, lagging effect.
+                torusKnot.rotation.y += (mouse.x * 0.5 - torusKnot.rotation.y) * 0.1;
+                torusKnot.rotation.x += (mouse.y * 0.5 - torusKnot.rotation.x) * 0.1;
+
+                // This is the most important step: draw the scene from the camera's perspective.
+                renderer.render(scene, camera);
+            }
+            animate(); // Start the animation loop!
+
+            // 5. --- Responsiveness ---
+            // This function ensures the 3D canvas resizes correctly when the browser window changes size.
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix(); // Important: must be called after changing camera properties.
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+
+
+            // ==========================================================================
+            // PART 2: INTERSECTION OBSERVER FOR SCROLL ANIMATIONS
+            // This is the modern, efficient way to detect when an element enters the viewport.
+            // ==========================================================================
+
+            // Select all elements that we want to apply the fade-in effect to.
+            const fadeElements = document.querySelectorAll('.fade-in');
+
+            // Set up the options for our observer.
+            const observerOptions = {
+                root: null, // 'null' means we are observing relative to the viewport.
+                rootMargin: '0px',
+                threshold: 0.1 // The callback will trigger when 10% of the element is visible.
+            };
+
+            // Create the new observer. It takes a callback function that runs whenever
+            // one of the observed elements meets the threshold condition.
+            const observer = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    // 'isIntersecting' is a boolean that is true if the element is in the viewport.
+                    if (entry.isIntersecting) {
+                        // Add the 'visible' class to trigger the CSS transition.
+                        entry.target.classList.add('visible');
+                        
+                        // Once an element is visible, we don't need to watch it anymore.
+                        // This is a good performance optimization.
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, observerOptions);
+
+            // Finally, tell the observer to start watching each of our target elements.
+            fadeElements.forEach(el => {
+                observer.observe(el);
+            });
+        });
+    </script>
+
+</body>
+</html>

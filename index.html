@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stellar | The Future is Now</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="script.js" defer></script>
+</head>
+<body>
+    <!-- The HTML structure is identical to the previous version -->
+    <header>
+        <nav class="container">
+            <a href="#" class="logo">Stellar</a>
+            <ul>
+                <li><a href="#hero">Home</a></li>
+                <li><a href="#features">Features</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+        </nav>
+    </header>
+    <main>
+        <section id="hero" class="hero">
+            <div class="container">
+                <h1>The Future is Now.</h1>
+                <p>Experience the next generation of digital interaction with a stunning, immersive interface.</p>
+                <a href="#features" class="cta-button">Learn More</a>
+            </div>
+            <canvas id="hero-canvas"></canvas>
+        </section>
+        <section id="features" class="content-section">
+            <div class="container">
+                <h2 class="fade-in">Revolutionary Features</h2>
+                <p class="fade-in">We've engineered every detail for performance, beauty, and simplicity.</p>
+                <div class="features-grid">
+                    <div class="feature-card fade-in"><h3>Immersive 3D</h3><p>Engage with content like never before with our interactive 3D elements that bring the web to life.</p></div>
+                    <div class="feature-card fade-in"><h3>Dynamic Backgrounds</h3><p>Animated shader backgrounds create a deeply immersive and professional atmosphere for your content.</p></div>
+                    <div class="feature-card fade-in"><h3>Blazing Fast</h3><p>Optimized for performance, our platform ensures a smooth and responsive experience on all devices.</p></div>
+                </div>
+            </div>
+        </section>
+        <section class="parallax-section"><div class="container"><h2>A New Perspective.</h2></div></section>
+        <section id="contact" class="content-section"><div class="container fade-in"><h2>Join the Revolution.</h2><p>Sign up now to get early access and be a part of the future.</p><a href="#" class="cta-button">Get Started</a></div></section>
+    </main>
+
+    <!--
+        We still load Three.js first.
+    -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <!--
+        
+         ====================================================================== 
+         SHADER CODE (GLSL)                                                     
+        ====================================================================== 
+        
+        This script tag holds our GLSL code. The 'type' attribute is important;
+        it tells the browser not to execute this as JavaScript. We will get this
+        code as a string from our main script.
+        This shader is a simplified version of one found on Shadertoy.
+    -->
+
+    <script id="fragmentShader" type="x-shader/x-fragment">
+        // 'uniforms' are variables that we pass from our JavaScript code into the shader.
+        uniform float u_time;      // The current time, used for animation.
+        uniform vec2 u_resolution; // The width and height of the canvas.
+
+        // This function creates a procedural noise pattern. Don't worry about the math,
+        // just know that it returns a pseudo-random value based on an input coordinate.
+        float random(vec2 st) {
+            return fract(sin(dot(st.xy, vec2(12.9898, 78.233))) * 43758.5453123);
+        }
+
+        // This function creates a more advanced, layered noise (like clouds).
+        float noise(vec2 st) {
+            vec2 i = floor(st);
+            vec2 f = fract(st);
+            float a = random(i);
+            float b = random(i + vec2(1.0, 0.0));
+            float c = random(i + vec2(0.0, 1.0));
+            float d = random(i + vec2(1.0, 1.0));
+            vec2 u = f * f * (3.0 - 2.0 * f);
+            return mix(a, b, u.x) + (c - a) * u.y * (1.0 - u.x) + (d - b) * u.x * u.y;
+        }
+
+        // The main() function is where everything happens. It runs for every pixel.
+        void main() {
+            // We get the pixel's coordinate, normalized to be between 0.0 and 1.0.
+            vec2 st = gl_FragCoord.xy / u_resolution.xy;
+            
+            // --- Create the animated starfield/nebula ---
+            
+            // We modify the coordinate over time to make the noise pattern move.
+            vec2 pos = vec2(st * 3.0);
+            float n = noise(pos + u_time * 0.1);
+            
+            // We create a color based on the noise value.
+            vec3 color = vec3(n * 0.5, n * n * 0.3, n * n * n * 1.0); // A blueish nebula
+            
+            // Add some flickering stars
+            float stars = random(st + u_time);
+            if (stars > 0.99) {
+                color += vec3(1.0); // Make some pixels pure white
+            }
+            
+            // gl_FragColor is the final output color for the current pixel.
+            gl_FragColor = vec4(color, 1.0);
+        }
+    </script>
+
+</body>
+</html>
